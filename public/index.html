@@ -8,20 +8,74 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script>
+    // --- Themeing -----------------------------------------------------------
+    const themes = {
+      light: {
+        bg: '#f1f5f9',
+        card: '#ffffff',
+        text: '#0f172a',
+        muted: '#64748b',
+        accent: '#3b82f6',
+        'accent-hover': '#2563eb',
+        danger: '#ef4444',
+        'danger-hover': '#dc2626',
+        border: '#e2e8f0',
+        'border-light': '#f1f5f9',
+      },
+      dark: {
+        bg: '#0f172a',
+        card: '#111827',
+        text: '#f1f5f9',
+        muted: '#94a3b8',
+        accent: '#3b82f6',
+        'accent-hover': '#2563eb',
+        danger: '#ef4444',
+        'danger-hover': '#dc2626',
+        border: '#1e293b',
+        'border-light': '#334155',
+      }
+    };
+
+    function applyTheme(theme) {
+      const root = document.documentElement;
+      for (const key in theme) {
+        root.style.setProperty(`--color-${key}`, theme[key]);
+      }
+    }
+
+    function setTheme(themeName) {
+      if (themeName === 'dark') {
+        document.documentElement.classList.add('dark');
+        applyTheme(themes.dark);
+        localStorage.setItem('theme', 'dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        applyTheme(themes.light);
+        localStorage.setItem('theme', 'light');
+      }
+    }
+
+    // Apply saved theme on page load
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    setTheme(savedTheme);
+
+
+    // --- Tailwind Config ----------------------------------------------------
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           colors: {
-            'bg': '#0f172a',
-            'card': '#111827',
-            'text': '#f1f5f9',
-            'muted': '#94a3b8',
-            'accent': '#3b82f6',
-            'accent-hover': '#2563eb',
-            'danger': '#ef4444',
-            'danger-hover': '#dc2626',
-            'border': '#1e293b',
-            'border-light': '#334155',
+            'bg': 'var(--color-bg)',
+            'card': 'var(--color-card)',
+            'text': 'var(--color-text)',
+            'muted': 'var(--color-muted)',
+            'accent': 'var(--color-accent)',
+            'accent-hover': 'var(--color-accent-hover)',
+            'danger': 'var(--color-danger)',
+            'danger-hover': 'var(--color-danger-hover)',
+            'border': 'var(--color-border)',
+            'border-light': 'var(--color-border-light)',
           }
         }
       }
@@ -30,7 +84,7 @@
   <style>
     body {
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, sans-serif;
-      background: linear-gradient(135deg, #0b1223 0%, #0f172a 50%, #0a0f1c 100%);
+      background-color: var(--color-bg);
       min-height: 100vh;
     }
     
@@ -49,9 +103,19 @@
 <body>
   <div class="max-w-2xl mx-auto my-16 px-5 md:my-16 my-5 md:px-5 px-4">
     <div class="bg-card border border-border rounded-2xl p-8 md:p-8 p-6 shadow-2xl backdrop-blur-sm animate-fade-in" role="application" aria-label="Todo app">
-      <header class="mb-8">
-        <h1 class="text-3xl font-bold mb-3 bg-gradient-to-r from-text to-muted bg-clip-text text-transparent">Toro</h1>
-        <div class="text-muted text-base leading-relaxed">Your personal task manager</div>
+      <header class="mb-8 flex justify-between items-center">
+        <div>
+          <h1 class="text-3xl font-bold mb-3 bg-gradient-to-r from-text to-muted bg-clip-text text-transparent">Toro</h1>
+          <div class="text-muted text-base leading-relaxed">Your personal task manager</div>
+        </div>
+        <button id="theme-toggle" class="p-2 rounded-full bg-transparent text-muted border border-border-light cursor-pointer transition-all duration-200 hover:bg-accent/10 hover:text-accent hover:border-accent">
+          <svg id="theme-icon-light" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="theme-icon-dark" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
       </header>
 
       <section class="mb-6">
@@ -285,6 +349,24 @@
         reader.readAsText(file);
       }
 
+      // --- Themeing handlers ------------------------------------------------
+      function updateThemeIcon(themeName) {
+        if (themeName === 'dark') {
+          $('#theme-icon-light').removeClass('hidden');
+          $('#theme-icon-dark').addClass('hidden');
+        } else {
+          $('#theme-icon-light').addClass('hidden');
+          $('#theme-icon-dark').removeClass('hidden');
+        }
+      }
+
+      $('#theme-toggle').on('click', function() {
+        const currentTheme = localStorage.getItem('theme') || 'dark';
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        setTheme(newTheme);
+        updateThemeIcon(newTheme);
+      });
+
       // --- Event Handlers ------------------------------------------------------
       $("#addBtn").on('click', function() {
         const title = $("#newTodo").val();
@@ -356,6 +438,7 @@
       }
       
       updateStorageInfo();
+      updateThemeIcon(savedTheme);
       render();
     });
   </script>
